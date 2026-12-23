@@ -1,0 +1,81 @@
+plugins {
+    id("java")
+}
+
+group = "org.example"
+version = "1.0-SNAPSHOT"
+
+repositories {
+    mavenCentral()
+}
+
+// Java version used to compile, whatever JDK (21 or later) runs the build
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = "UTF-8"
+}
+
+dependencies {
+    // Each BOM sets the version of its whole family
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation(platform("io.cucumber:cucumber-bom:8.1.0"))
+
+    // JUnit Platform: the only test engine of the project
+    testImplementation("org.junit.platform:junit-platform-suite")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Cucumber
+    testImplementation("io.cucumber:cucumber-java")
+    testImplementation("io.cucumber:cucumber-junit-platform-engine")
+    // Shares the browser between hooks and step definitions
+    testImplementation("io.cucumber:cucumber-picocontainer")
+
+    // Selenium Framework Library
+    testImplementation("org.seleniumhq.selenium:selenium-java:4.55.0")
+
+    // Assertions
+    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation("org.hamcrest:hamcrest:2.2")
+
+    // Jackson: Cucumber needs both libraries to write its HTML report
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    testRuntimeOnly("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.23.1")
+
+    // Allure results for Cucumber scenarios
+    testImplementation("io.qameta.allure:allure-cucumber8-jvm:3.2.0")
+
+    // Logging libraries
+    testImplementation("ch.qos.logback:logback-classic:1.5.38")
+    testImplementation("org.codehaus.janino:janino:3.1.12")
+
+    // API testing (not used yet)
+    testImplementation("io.rest-assured:rest-assured:5.5.7")
+    testImplementation("org.apache.httpcomponents:httpclient:4.5.14")
+
+    // CSV files handler: reads and writes the generated accounts
+    testImplementation("com.opencsv:opencsv:5.12.0")
+
+    // Data and general purpose libraries (not used yet)
+    testImplementation("org.apache.commons:commons-lang3:3.22.0")
+    testImplementation("io.vavr:vavr:1.1.0")
+}
+
+tasks.test {
+    useJUnitPlatform()
+
+    // The tests use a public website, so a previous result is never reused
+    outputs.upToDateWhen { false }
+
+    // Options accepted from the command line, for example: gradlew test -Dbrowser=edge
+    ["browser", "headless", "timeoutSeconds", "cucumber.filter.tags"].each { name ->
+        def value = System.getProperty(name)
+        if (value != null) {
+            systemProperty(name, value)
+        }
+    }
+
+    testLogging {
+        events("passed", "failed", "skipped")
+        exceptionFormat = "full"
+    }
+}

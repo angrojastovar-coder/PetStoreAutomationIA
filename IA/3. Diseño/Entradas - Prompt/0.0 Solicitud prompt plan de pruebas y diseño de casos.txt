@@ -1,0 +1,44 @@
+Solicitud reescrita a partir de "3.0 Solicitud prompt plan de pruebas y diseño de casos.txt" (11/12/2026).
+
+Compórtate como un QA Senior con conocimiento de ISTQB (CTFL v4.0) y de BDD con Cucumber y Gherkin.
+
+Quiero DOS plantillas independientes, cada una usable por separado para cualquier funcionalidad:
+  1. Plantilla de PLAN DE PRUEBAS (estructura basada en ISO/IEC/IEEE 29119-3 y en la terminología ISTQB). El plan no se escribe en Gherkin.
+  2. Plantilla de DISEÑO DE CASOS DE PRUEBA, con los escenarios escritos en Gherkin para Cucumber. Puede referenciar al plan si existe, pero no lo necesita para funcionar.
+
+Ambas deben seguir la forma de "IA\2. Análisis\Entradas - Prompt\0.0 prompt-template.md" (ROL / FUENTE / OBJETIVO / CONTEXTO / SALIDA / LÍMITES Y GATE).
+
+Insumos que deben considerar las plantillas:
+- Técnica de análisis: análisis basado en riesgos (priorización por probabilidad e impacto) y análisis de la base de prueba (documento funcional) para obtener condiciones de prueba.
+- Fuentes de verdad y su prioridad: 1) documento funcional vigente, 2) Figma (si existe; si no hay link, marcar SIN FUENTE), 3) decisiones confirmadas por mí. Si Figma y el documento funcional se contradicen, no decidir: registrarlo como inconsistencia y preguntarme.
+- Reglas ISTQB: terminología CTFL v4.0, trazabilidad base de prueba → condición → caso, criterios de entrada y salida, independencia de los casos.
+- Técnicas de diseño: particiones de equivalencia, análisis de valores límite, tabla de decisión, transición de estados (si aplica) y predicción de errores. Cada caso indica la técnica que lo originó.
+- Gaps y riesgos: opcionales. Si existe un análisis de gaps/riesgos, usarlo para priorizar y para marcar los casos bloqueados por preguntas abiertas. Si no existe, la plantilla debe funcionar igual.
+- Tipos de prueba: funcional, validación de datos, regresión, smoke, seguridad básica y no funcionales (rendimiento, accesibilidad, responsive). Las plantillas los listan; el alcance de cada funcionalidad lo decido yo.
+- Niveles de prueba: sistema (UI con Selenium), integración / servicio (envío HTTP con RestAssured) y aceptación (escenarios Gherkin).
+
+Convenciones de Gherkin: idioma configurable (# language: es o en), Background para precondiciones comunes, Scenario Outline + Examples para particiones y valores límite, estilo declarativo, tags (@smoke, @regression, @ui, @api, @<ID de requisito>, @blocked) y un archivo .feature por funcionalidad.
+
+Campos mínimos:
+- Plan: identificación, fuentes, alcance y fuera de alcance, elementos de prueba, enfoque (técnicas, tipos, niveles), riesgos y priorización, criterios de entrada / salida / suspensión, ambiente y herramientas, datos de prueba, entregables, roles, cronograma (SIN FUENTE si no lo doy), aprobaciones.
+- Casos: ID, requisito / fuente, condición de prueba, técnica, tipo, nivel, prioridad, precondiciones, datos, escenario Gherkin, resultado esperado, automatizable sí/no, estado (listo / bloqueado por Pn o PQ-nn).
+
+Límites: no inventes nada; si algo no tiene respaldo escribe SIN FUENTE y marca las deducciones como INFERENCIA; no modifiques los alcances incluyentes ni excluyentes; no pidas ni uses datos sensibles (solo ficticios); no tomes decisiones de alcance ni de negocio, propón y pregúntame.
+
+Dónde guardar:
+- Plantillas genéricas: "C:\Users\USUARIO\IdeaProjects\Agnostico".
+- Prompts y solicitudes: "C:\Users\USUARIO\IdeaProjects\PetStoreAutomation\IA\2. Análisis\Entradas - Prompt".
+- Lo específico de Sign Up: "C:\Users\USUARIO\IdeaProjects\PetStoreAutomation\IA\2. Análisis\Salidas - Prompt", numerado a continuación del último archivo.
+
+Ejemplo de uso: instancia ambas plantillas con Sign Up, usando como fuente "1.2 documento_funcional_signup_v5.md" y "2.0 analisis_gaps_riesgos_ambiguedades_signup_v4.md" (con sus decisiones D-01 a D-06).
+
+Actualización 12/12/2026 - buenas prácticas obligatorias para el diseño de casos:
+- Declaratividad sobre imperatividad: describir el comportamiento de negocio (qué) y evitar detalles técnicos de UI como selectores CSS/XPath (cómo).
+- Precondiciones limpias y datos aislados: usar Background solo para estados iniciales compartidos y garantizar datos únicos o limpiables por ejecución.
+- Separación por intención de prueba: diferenciar camino feliz, errores de validación/negocio y casos límite.
+- Una sola responsabilidad por escenario: validar un único comportamiento o regla de negocio por escenario.
+- Etiquetas (@tags) con propósito: clasificar por tipo o alcance (@smoke, @regression, @e2e, etc.) para filtrar ejecuciones.
+- Independencia entre escenarios: cada escenario se ejecuta solo, en cualquier orden y en paralelo.
+- Nomenclatura estandarizada: redacción consistente de los pasos para reutilizar step definitions y evitar duplicidad.
+
+Cambio de requerimiento (D-07): después de registrar un usuario se inicia sesión para validar que el registro quedó correcto; en pantalla deben aparecer Sign Out y My Account.
